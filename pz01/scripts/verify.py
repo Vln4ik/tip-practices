@@ -128,7 +128,10 @@ def main():
     commit = run("git", "rev-parse", "HEAD").strip() if tracked.returncode == 0 else None
     print(env_info["go"], env_info["git"], sep="\n", flush=True)
     check(not run("gofmt", "-l", "./cmd").strip(), "source requires gofmt")
-    commands = [["go", "fmt", "./..."], ["go", "mod", "verify"], ["go", "vet", "./..."],
+    dependency_check = ["go", "mod", "verify"]
+    if (ROOT / "vendor" / "modules.txt").is_file():
+        dependency_check = ["go", "list", "-mod=vendor", "./..."]
+    commands = [["go", "fmt", "./..."], dependency_check, ["go", "vet", "./..."],
                 ["go", "test", "-count=1", "./..."],
                 ["go", "build", "-trimpath", "-buildvcs=false", "-o", str(binary), "./cmd/server"]]
     transcript = [f"$ go version\n{env_info['go']}", f"$ git --version\n{env_info['git']}",
