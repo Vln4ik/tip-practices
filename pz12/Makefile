@@ -3,7 +3,7 @@ SWAG ?= swag
 CONVERT ?= ./node_modules/.bin/swagger2openapi
 LINTER ?= ./node_modules/.bin/spectral
 swagger:
-	$(SWAG) init -g cmd/api/main.go -o docs --outputTypes json,yaml
+	$(SWAG) init -d cmd/api,internal/http/handlers,internal/core -g main.go -o docs --outputTypes json,yaml
 	mkdir -p api
 	cp docs/swagger.yaml api/swagger.yaml
 	$(CONVERT) -y -o api/openapi.yaml api/swagger.yaml

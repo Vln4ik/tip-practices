@@ -39,4 +39,4 @@ Middleware регистрирует метод, путь, статус и дли
 
 ## Материалы
 
-[Отчёт по ПЗ № 4](report.pdf) · [Ответы на контрольные вопросы](docs/defense.md) · [Методичка ПЗ № 4 в СДО](https://online-edu.mirea.ru/mod/folder/view.php?id=629855).
+[Отчёт по ПЗ № 4](%D0%9E%D1%82%D1%87%D1%91%D1%82%20%D0%9F%D0%97%20%E2%84%96%204%20%E2%80%94%20%D0%A5%D0%B0%D1%80%D0%B0%D0%B1%D1%80%D0%B8%D0%BD.pdf) · [Ответы на контрольные вопросы](docs/defense.md) · [Методичка ПЗ № 4 в СДО](https://online-edu.mirea.ru/mod/folder/view.php?id=629855).

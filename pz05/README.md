@@ -72,6 +72,6 @@ go run ./cmd/poolbench > pool-results.json
 
 ## Материалы
 
-db.go открывает и проверяет пул. repository.go содержит модель, SQL-запросы и работу с транзакцией. main.go отвечает за команды и вывод. Схема хранится в sql/schema.sql, интеграционные тесты — в repository_test.go. Команда go build . собирает приложение. Проект доступен в общем репозитории курса.
+db.go открывает и проверяет пул. repository.go содержит модель, SQL-запросы и работу с транзакцией. main.go отвечает за команды и вывод. Схема хранится в sql/schema.sql, интеграционные тесты — в repository_test.go. Команда go build . собирает приложение. [Отчёт по ПЗ № 5](%D0%9E%D1%82%D1%87%D1%91%D1%82%20%D0%9F%D0%97%20%E2%84%96%205%20%E2%80%94%20%D0%A5%D0%B0%D1%80%D0%B0%D0%B1%D1%80%D0%B8%D0%BD.pdf).
 
 [Методичка ПЗ № 5 в СДО](https://online-edu.mirea.ru/mod/folder/view.php?id=629855) · [Пул database/sql](https://go.dev/doc/database/manage-connections) · [Транзакции](https://go.dev/doc/database/execute-transactions)
