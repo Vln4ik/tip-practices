@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.local
+**/vendor/
+**/bin/
+**/results/
+*.exe
+*.pem
+__pycache__/
+node_modules/
+coverage.out
+coverage.html

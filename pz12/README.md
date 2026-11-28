@@ -1,0 +1,5 @@
+# ПЗ № 12. Документация Notes API
+
+Go 1.22+. Установите в NOTES_BEARER отдельное учебное значение (например, результат openssl rand -hex 32), затем выполните make run. APP_ADDR по умолчанию равен 127.0.0.1:8080. GET /docs открывает Swagger UI, /redoc — ReDoc. Оба интерфейса используют локальные JS и CSS. В Swagger UI нажмите Authorize и введите Bearer, пробел и значение NOTES_BEARER. Чтение открыто; для POST, PATCH и DELETE нужен заголовок Authorization. Пример: curl -H "Authorization: Bearer $NOTES_BEARER" -H "Content-Type: application/json" -d '{"title":"Первый пример"}' http://127.0.0.1:8080/api/v1/notes.
+
+Контракт генерируется из аннотаций обработчиков. Для обновления установите go install github.com/swaggo/swag/cmd/swag@v1.16.6 и npm install, добавьте каталог Go bin в PATH и запустите make swagger, затем make lint. Экспортируются Swagger 2.0 (api/swagger.yaml) и эквивалентный OpenAPI 3 (api/openapi.yaml). Готовые спецификации включены в проект. Для проверки API выполните `go test -race ./...`. Имена и версии зависимостей UI указаны в docs/static/THIRD-PARTY.txt.

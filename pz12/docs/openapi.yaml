@@ -1,0 +1,301 @@
+openapi: 3.0.0
+info:
+  contact:
+    name: Notes API maintainers
+    url: https://github.com/Vln4ik/tip-practices-09-16
+  description: Create, read, list, update and delete notes. Mutations require a
+    bearer credential.
+  title: Notes API
+  version: 1.0.0
+paths:
+  /notes:
+    get:
+      description: Filter by title and paginate in descending ID order.
+      operationId: listNotes
+      parameters:
+        - description: Page
+          in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - description: Page size
+          in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - description: Title substring
+          in: query
+          name: q
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Total-Count:
+              description: Matches before pagination
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/core.Note"
+                type: array
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+      summary: List notes
+      tags:
+        - notes
+    post:
+      description: Create a note and return its URI in Location.
+      operationId: createNote
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/core.NoteCreate"
+        description: Note to create
+        required: true
+      responses:
+        "201":
+          description: Created
+          headers:
+            Location:
+              description: New resource
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/core.Note"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+      security:
+        - BearerAuth: []
+      summary: Create a note
+      tags:
+        - notes
+  "/notes/{id}":
+    delete:
+      description: Remove the note and return an empty response body.
+      operationId: deleteNote
+      parameters:
+        - description: Note ID
+          in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+      security:
+        - BearerAuth: []
+      summary: Delete a note
+      tags:
+        - notes
+    get:
+      description: Read the stored note by its positive integer ID.
+      operationId: getNote
+      parameters:
+        - description: Note ID
+          in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/core.Note"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+      summary: Get one note
+      tags:
+        - notes
+    patch:
+      description: Replace only supplied fields and preserve createdAt.
+      operationId: patchNote
+      parameters:
+        - description: Note ID
+          in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/core.NoteUpdate"
+        description: Fields to change
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/core.Note"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/handlers.Error"
+      security:
+        - BearerAuth: []
+      summary: Change note fields
+      tags:
+        - notes
+tags:
+  - description: Operations on notes.
+    name: notes
+servers:
+  - url: http://127.0.0.1:8080/api/v1
+components:
+  securitySchemes:
+    BearerAuth:
+      description: Enter Bearer followed by the local NOTES_BEARER value.
+      in: header
+      name: Authorization
+      type: apiKey
+  schemas:
+    core.Note:
+      properties:
+        content:
+          example: Это тест
+          type: string
+        createdAt:
+          type: string
+        id:
+          example: 1
+          type: integer
+        title:
+          example: Первая заметка
+          type: string
+        updatedAt:
+          type: string
+      type: object
+    core.NoteCreate:
+      properties:
+        content:
+          example: Это тест
+          type: string
+        title:
+          example: Первая заметка
+          type: string
+      required:
+        - title
+      type: object
+    core.NoteUpdate:
+      properties:
+        content:
+          example: Обновлённый текст
+          type: string
+        title:
+          example: Новый заголовок
+          type: string
+      type: object
+    handlers.Error:
+      properties:
+        error:
+          example: not_found
+          type: string
+      type: object

@@ -1,0 +1,5 @@
+.env
+/vendor/
+/bin/
+*.test
+.DS_Store

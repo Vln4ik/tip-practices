@@ -1,0 +1,8 @@
+{
+  "name": "pz12-docs-tools",
+  "private": true,
+  "devDependencies": {
+    "@stoplight/spectral-cli": "6.17.1",
+    "swagger2openapi": "7.0.8"
+  }
+}

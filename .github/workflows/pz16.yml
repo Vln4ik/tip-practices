@@ -1,0 +1,26 @@
+name: PZ16 PostgreSQL integration
+on:
+  push:
+    paths: ["pz16/**", ".github/workflows/pz16.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pz16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: pz16/go.mod
+          cache-dependency-path: pz16/go.sum
+      - run: go vet ./...
+      - run: make up && make test
+      - if: always()
+        run: make down
+      - run: make tc
+
