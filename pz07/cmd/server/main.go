@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Vln4ik/tip-redis-pz7/internal/cache"
+	"github.com/Vln4ik/tip-practices/pz07/internal/cache"
 )
 
 func run(ctx context.Context, redisAddr, password, httpAddr string) error {

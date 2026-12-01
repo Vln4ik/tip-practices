@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/Vln4ik/tip-practices-09-16/pz13/internal/work"
+	"github.com/Vln4ik/tip-practices/pz13/internal/work"
 	"log"
 	"net"
 	"net/http"

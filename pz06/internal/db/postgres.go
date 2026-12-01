@@ -8,7 +8,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/Vln4ik/tip-gorm-pz6/internal/models"
+	"github.com/Vln4ik/tip-practices/pz06/internal/models"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

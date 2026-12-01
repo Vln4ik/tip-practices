@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Vln4ik/tip-gorm-pz6/internal/models"
+	"github.com/Vln4ik/tip-practices/pz06/internal/models"
 	"github.com/go-chi/chi/v5"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

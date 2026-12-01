@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Vln4ik/tip-gorm-pz6/internal/db"
-	httpapi "github.com/Vln4ik/tip-gorm-pz6/internal/http"
+	"github.com/Vln4ik/tip-practices/pz06/internal/db"
+	httpapi "github.com/Vln4ik/tip-practices/pz06/internal/http"
 )
 
 func run(ctx context.Context, dsn, addr string) error {

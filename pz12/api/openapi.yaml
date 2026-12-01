@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   contact:
     name: Notes API maintainers
-    url: https://github.com/Vln4ik/tip-practices-09-16
+    url: https://github.com/Vln4ik/tip-practices
   description: Create, read, list, update and delete notes. Mutations require a
     bearer credential.
   title: Notes API

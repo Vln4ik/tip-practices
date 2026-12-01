@@ -1,5 +1,47 @@
 # ПЗ № 12. Документация Notes API
 
-Go 1.22+. Установите в NOTES_BEARER отдельное учебное значение (например, результат openssl rand -hex 32), затем выполните make run. APP_ADDR по умолчанию равен 127.0.0.1:8080. GET /docs открывает Swagger UI, /redoc — ReDoc. Оба интерфейса используют локальные JS и CSS. В Swagger UI нажмите Authorize и введите Bearer, пробел и значение NOTES_BEARER. Чтение открыто; для POST, PATCH и DELETE нужен заголовок Authorization. Пример: curl -H "Authorization: Bearer $NOTES_BEARER" -H "Content-Type: application/json" -d '{"title":"Первый пример"}' http://127.0.0.1:8080/api/v1/notes.
+Сервис заметок публикует Swagger UI и ReDoc. Для запуска нужны Go 1.22 или новее и Make. Команды ниже выполняются из папки проекта в двух терминалах с Bash или Zsh.
 
-Контракт генерируется из аннотаций обработчиков. Для обновления установите go install github.com/swaggo/swag/cmd/swag@v1.16.6 и npm install, добавьте каталог Go bin в PATH и запустите make swagger, затем make lint. Экспортируются Swagger 2.0 (api/swagger.yaml) и эквивалентный OpenAPI 3 (api/openapi.yaml). Готовые спецификации включены в проект. Для проверки API выполните `go test -race ./...`. Имена и версии зависимостей UI указаны в docs/static/THIRD-PARTY.txt.
+## Запуск
+
+В первом терминале задайте учебный токен и запустите сервер. Оставьте его работающим.
+
+~~~sh
+export NOTES_BEARER="$(openssl rand -hex 32)"
+printf '%s\n' "$NOTES_BEARER"
+make run
+~~~
+
+По умолчанию сервер слушает `127.0.0.1:8080`. Откройте [Swagger UI](http://127.0.0.1:8080/docs) или [ReDoc](http://127.0.0.1:8080/redoc). JS и CSS входят в проект. В Swagger UI нажмите **Authorize**, затем введите слово `Bearer`, пробел и выведенный учебный токен.
+
+## Пример запроса
+
+Во втором терминале введите тот же токен в приглашении `read`. Команда `curl` создаёт заметку. Ожидаемый результат — HTTP 201 и заголовок `Location` с адресом новой записи.
+
+~~~sh
+printf 'Учебный токен: '
+read -r NOTES_BEARER
+curl -i http://127.0.0.1:8080/api/v1/notes \
+  -H "Authorization: Bearer $NOTES_BEARER" \
+  -H 'Content-Type: application/json' \
+  --data '{"title":"Первый пример"}'
+
+curl -i http://127.0.0.1:8080/api/v1/notes
+~~~
+
+Чтение открыто. Для POST, PATCH и DELETE нужен заголовок `Authorization`. Адрес прослушивания меняется через `APP_ADDR`.
+
+## Обновление документации
+
+Готовые спецификации находятся в [api/swagger.yaml](api/swagger.yaml) и [api/openapi.yaml](api/openapi.yaml). После изменения аннотаций обработчиков выполните команды ниже. Для этого нужны Node.js, npm и генератор swag.
+
+~~~sh
+go install github.com/swaggo/swag/cmd/swag@v1.16.6
+export PATH="$(go env GOPATH)/bin:$PATH"
+npm ci
+make swagger
+make lint
+go test -race ./...
+~~~
+
+Версии и лицензии компонентов интерфейса приведены в [docs/static/THIRD-PARTY.txt](docs/static/THIRD-PARTY.txt).

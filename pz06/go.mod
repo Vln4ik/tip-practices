@@ -1,4 +1,4 @@
-module github.com/Vln4ik/tip-gorm-pz6
+module github.com/Vln4ik/tip-practices/pz06
 
 go 1.25.0
 

@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/Vln4ik/tip-redis-pz7/internal/cache"
+	"github.com/Vln4ik/tip-practices/pz07/internal/cache"
 )
 
 const entryTTL = 10 * time.Second

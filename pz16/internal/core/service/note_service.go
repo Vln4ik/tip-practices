@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"github.com/Vln4ik/tip-practices-09-16/pz16/internal/core"
+	"github.com/Vln4ik/tip-practices/pz16/internal/core"
 	"strings"
 )
 

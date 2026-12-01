@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/Vln4ik/tip-practices-09-16/pz14/internal/store"
+	"github.com/Vln4ik/tip-practices/pz14/internal/store"
 	"log"
 	"net/http"
 	"os"

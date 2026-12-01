@@ -105,7 +105,7 @@ def main():
         tmp=Path(td)
         binary=tmp/"fib"
         sp.run(["go","build","-trimpath","-o",binary,"./cmd/api"],cwd=ROOT,check=True)
-        source=tmp/"github.com/Vln4ik/tip-practices-09-16"
+        source=tmp/"github.com/Vln4ik/tip-practices"
         source.mkdir(parents=True);(source/"pz13").symlink_to(ROOT, target_is_directory=True)
         measured={mode:profile_mode(mode,binary,tmp) for mode in ("slow","fast")}
         with (OUT/"bench.txt").open("w") as fp:

@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   contact:
     name: Notes API maintainers
-    url: https://github.com/Vln4ik/tip-practices-09-16
+    url: https://github.com/Vln4ik/tip-practices
   description: CRUD with an in-memory repository.
   title: ПЗ № 11. Notes API
   version: 1.0.0

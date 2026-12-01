@@ -3,8 +3,8 @@ package main
 import (
 	"context"
 	"database/sql"
-	"github.com/Vln4ik/tip-practices-09-16/pz09/internal/http/handlers"
-	"github.com/Vln4ik/tip-practices-09-16/pz09/internal/repo"
+	"github.com/Vln4ik/tip-practices/pz09/internal/http/handlers"
+	"github.com/Vln4ik/tip-practices/pz09/internal/repo"
 	"log"
 	"net/http"
 	"os"

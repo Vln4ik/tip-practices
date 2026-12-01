@@ -1,8 +1,8 @@
 package main
 
 import (
-	router "github.com/Vln4ik/tip-practices-09-16/pz10/internal/http"
-	"github.com/Vln4ik/tip-practices-09-16/pz10/internal/token"
+	router "github.com/Vln4ik/tip-practices/pz10/internal/http"
+	"github.com/Vln4ik/tip-practices/pz10/internal/token"
 	"log"
 	"net/http"
 	"os"

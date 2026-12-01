@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Vln4ik/tip-redis-pz7/internal/cache"
+	"github.com/Vln4ik/tip-practices/pz07/internal/cache"
 	"github.com/redis/go-redis/v9"
 )
 

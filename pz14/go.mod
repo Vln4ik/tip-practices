@@ -1,4 +1,4 @@
-module github.com/Vln4ik/tip-practices-09-16/pz14
+module github.com/Vln4ik/tip-practices/pz14
 
 go 1.26.0
 

@@ -1,4 +1,4 @@
-module github.com/Vln4ik/tip-redis-pz7
+module github.com/Vln4ik/tip-practices/pz07
 
 go 1.26.0
 

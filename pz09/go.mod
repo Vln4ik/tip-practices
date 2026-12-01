@@ -1,4 +1,4 @@
-module github.com/Vln4ik/tip-practices-09-16/pz09
+module github.com/Vln4ik/tip-practices/pz09
 
 go 1.22.0
 

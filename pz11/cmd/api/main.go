@@ -1,9 +1,9 @@
 package main
 
 import (
-	"github.com/Vln4ik/tip-practices-09-16/pz11/internal/core/service"
-	httpx "github.com/Vln4ik/tip-practices-09-16/pz11/internal/http"
-	"github.com/Vln4ik/tip-practices-09-16/pz11/internal/repo"
+	"github.com/Vln4ik/tip-practices/pz11/internal/core/service"
+	httpx "github.com/Vln4ik/tip-practices/pz11/internal/http"
+	"github.com/Vln4ik/tip-practices/pz11/internal/repo"
 	"log"
 	"net/http"
 	"os"

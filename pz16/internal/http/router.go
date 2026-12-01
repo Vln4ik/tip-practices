@@ -1,8 +1,8 @@
 package httpx
 
 import (
-	"github.com/Vln4ik/tip-practices-09-16/pz16/internal/core/service"
-	"github.com/Vln4ik/tip-practices-09-16/pz16/internal/http/handlers"
+	"github.com/Vln4ik/tip-practices/pz16/internal/core/service"
+	"github.com/Vln4ik/tip-practices/pz16/internal/http/handlers"
 	"github.com/go-chi/chi/v5"
 	"net/http"
 )

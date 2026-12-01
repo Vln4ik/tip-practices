@@ -3,8 +3,8 @@ package router
 import (
 	"context"
 	"encoding/json"
-	"github.com/Vln4ik/tip-practices-09-16/pz10/internal/platform/limit"
-	"github.com/Vln4ik/tip-practices-09-16/pz10/internal/token"
+	"github.com/Vln4ik/tip-practices/pz10/internal/platform/limit"
+	"github.com/Vln4ik/tip-practices/pz10/internal/token"
 	"golang.org/x/crypto/bcrypt"
 	"io"
 	"log"

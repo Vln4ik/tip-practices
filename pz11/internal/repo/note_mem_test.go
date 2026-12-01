@@ -2,7 +2,7 @@ package repo
 
 import (
 	"context"
-	"github.com/Vln4ik/tip-practices-09-16/pz11/internal/core"
+	"github.com/Vln4ik/tip-practices/pz11/internal/core"
 	"testing"
 	"time"
 )

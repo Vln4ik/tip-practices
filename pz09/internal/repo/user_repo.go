@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	_ "embed"
 	"errors"
-	"github.com/Vln4ik/tip-practices-09-16/pz09/internal/core"
+	"github.com/Vln4ik/tip-practices/pz09/internal/core"
 	"github.com/lib/pq"
 )
 

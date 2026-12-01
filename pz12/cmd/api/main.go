@@ -4,7 +4,7 @@
 // @version 1.0.0
 // @description Create, read, list, update and delete notes. Mutations require a bearer credential.
 // @contact.name Notes API maintainers
-// @contact.url https://github.com/Vln4ik/tip-practices-09-16
+// @contact.url https://github.com/Vln4ik/tip-practices
 // @host 127.0.0.1:8080
 // @schemes http
 // @BasePath /api/v1
@@ -17,10 +17,10 @@
 package main
 
 import (
-	"github.com/Vln4ik/tip-practices-09-16/pz12/docs"
-	"github.com/Vln4ik/tip-practices-09-16/pz12/internal/core/service"
-	httpx "github.com/Vln4ik/tip-practices-09-16/pz12/internal/http"
-	"github.com/Vln4ik/tip-practices-09-16/pz12/internal/repo"
+	"github.com/Vln4ik/tip-practices/pz12/docs"
+	"github.com/Vln4ik/tip-practices/pz12/internal/core/service"
+	httpx "github.com/Vln4ik/tip-practices/pz12/internal/http"
+	"github.com/Vln4ik/tip-practices/pz12/internal/repo"
 	"log"
 	"net/http"
 	"os"

@@ -1,8 +1,8 @@
 package httpx
 
 import (
-	"github.com/Vln4ik/tip-practices-09-16/pz12/internal/core/service"
-	"github.com/Vln4ik/tip-practices-09-16/pz12/internal/repo"
+	"github.com/Vln4ik/tip-practices/pz12/internal/core/service"
+	"github.com/Vln4ik/tip-practices/pz12/internal/repo"
 	"net/http/httptest"
 	"strings"
 	"testing"

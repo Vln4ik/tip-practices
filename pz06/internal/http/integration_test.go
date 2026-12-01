@@ -20,9 +20,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Vln4ik/tip-gorm-pz6/internal/db"
-	httpapi "github.com/Vln4ik/tip-gorm-pz6/internal/http"
-	"github.com/Vln4ik/tip-gorm-pz6/internal/models"
+	"github.com/Vln4ik/tip-practices/pz06/internal/db"
+	httpapi "github.com/Vln4ik/tip-practices/pz06/internal/http"
+	"github.com/Vln4ik/tip-practices/pz06/internal/models"
 	"gorm.io/gorm"
 )
 

@@ -3,8 +3,8 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
-	"github.com/Vln4ik/tip-practices-09-16/pz16/internal/core"
-	"github.com/Vln4ik/tip-practices-09-16/pz16/internal/core/service"
+	"github.com/Vln4ik/tip-practices/pz16/internal/core"
+	"github.com/Vln4ik/tip-practices/pz16/internal/core/service"
 	"github.com/go-chi/chi/v5"
 	"io"
 	"log"
