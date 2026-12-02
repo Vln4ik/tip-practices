@@ -65,7 +65,7 @@ func identifier(w http.ResponseWriter, r *http.Request) (int64, bool) {
 // @Tags notes
 // @Accept json
 // @Produce json
-// @Param page query int false "Page" minimum(1) default(1)
+// @Param page query int false "Page" minimum(1) maximum(1000000) default(1)
 // @Param limit query int false "Page size" minimum(1) maximum(100) default(20)
 // @Param q query string false "Title substring"
 // @Success 200 {array} core.Note

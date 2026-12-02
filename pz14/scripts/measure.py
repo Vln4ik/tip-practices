@@ -214,6 +214,8 @@ def main():
             sql((ROOT / "sql/schema.sql").read_text())
             sql((ROOT / "sql/seed.sql").read_text())
             assert sql("SELECT count(*) FROM notes;") == "60000"
+            report["go"] = cmd(["go", "version"], env).strip()
+            report["driver"] = cmd(["go", "list", "-m", "github.com/jackc/pgx/v5"], env).strip()
             report["postgres"] = sql("SHOW server_version;")
             report["redis"] = cmd(
                 compose + ["exec", "-T", "cache", "redis-server", "--version"], env

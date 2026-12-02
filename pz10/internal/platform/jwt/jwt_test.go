@@ -1,9 +1,11 @@
-package token
+package jwt
 
 import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/Vln4ik/tip-practices/pz10/internal/core"
 )
 
 func TestModesLifetimeRotation(t *testing.T) {
@@ -15,7 +17,7 @@ func TestModesLifetimeRotation(t *testing.T) {
 			}
 			start := time.Now().Truncate(time.Second)
 			m.now = func() time.Time { return start }
-			p, e := m.Issue(Principal{"2", "user@example.test", "user"})
+			p, e := m.Issue(core.User{ID: "2", Email: "user@example.test", Role: "user"})
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -55,7 +57,7 @@ func TestModesLifetimeRotation(t *testing.T) {
 }
 func TestSingleRefreshWinner(t *testing.T) {
 	m, _ := New("HS256", make([]byte, 32), time.Minute, time.Hour)
-	p, _ := m.Issue(Principal{"1", "u@example.test", "user"})
+	p, _ := m.Issue(core.User{ID: "1", Email: "u@example.test", Role: "user"})
 	var wg sync.WaitGroup
 	out := make(chan bool, 4)
 	for i := 0; i < 4; i++ {

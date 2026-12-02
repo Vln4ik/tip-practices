@@ -6,11 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/lib/pq"
-	"github.com/redis/go-redis/v9"
 	"strconv"
 	"sync"
 	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/redis/go-redis/v9"
 )
 
 type Note struct {
@@ -29,7 +30,7 @@ type Store struct {
 }
 
 func pool(uri string, n int) (*sql.DB, error) {
-	d, e := sql.Open("postgres", uri)
+	d, e := sql.Open("pgx", uri)
 	if e != nil {
 		return nil, e
 	}
@@ -187,7 +188,7 @@ func (s *Store) Batch(ctx context.Context, ids []int64) ([]Note, error) {
 		}
 		return out, nil
 	}
-	rows, e := s.batch.QueryContext(ctx, pq.Array(ids))
+	rows, e := s.batch.QueryContext(ctx, ids)
 	if e != nil {
 		return nil, e
 	}

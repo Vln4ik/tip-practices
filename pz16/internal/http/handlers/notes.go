@@ -3,18 +3,20 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
-	"github.com/Vln4ik/tip-practices/pz16/internal/core"
-	"github.com/Vln4ik/tip-practices/pz16/internal/core/service"
-	"github.com/go-chi/chi/v5"
 	"io"
 	"log"
 	"net/http"
 	"strconv"
+
+	"github.com/Vln4ik/tip-practices/pz16/internal/core"
+	"github.com/Vln4ik/tip-practices/pz16/internal/core/service"
+	"github.com/go-chi/chi/v5"
 )
 
 type Handler struct {
 	Service service.Service
 	Prefix  string
+	Logger  *log.Logger
 }
 type Error struct {
 	Error string `json:"error" example:"not_found"`
@@ -25,26 +27,27 @@ func JSON(w http.ResponseWriter, status int, v any) {
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }
-func fail(w http.ResponseWriter, err error) {
+func (h Handler) fail(w http.ResponseWriter, operation string, err error) {
 	switch {
 	case errors.Is(err, core.ErrInvalid):
 		JSON(w, 400, Error{"invalid_input"})
 	case errors.Is(err, core.ErrMissing):
 		JSON(w, 404, Error{"not_found"})
 	default:
-		log.Printf("notes repository: %T", err)
+		var dbError interface{ SQLState() string }
+		if errors.As(err, &dbError) {
+			h.Logger.Printf("operation=%s sqlstate=%s", operation, dbError.SQLState())
+		} else {
+			h.Logger.Printf("operation=%s error_type=%T", operation, err)
+		}
 		JSON(w, 500, Error{"internal_error"})
 	}
 }
 func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
 	d.DisallowUnknownFields()
-	if err := d.Decode(v); err != nil {
-		fail(w, core.ErrInvalid)
-		return false
-	}
-	if d.Decode(new(any)) != io.EOF {
-		fail(w, core.ErrInvalid)
+	if d.Decode(v) != nil || d.Decode(new(any)) != io.EOF {
+		JSON(w, http.StatusBadRequest, Error{"invalid_input"})
 		return false
 	}
 	return true
@@ -52,7 +55,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 func identifier(w http.ResponseWriter, r *http.Request) (int64, bool) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil || id <= 0 {
-		fail(w, core.ErrInvalid)
+		JSON(w, http.StatusBadRequest, Error{"invalid_input"})
 		return 0, false
 	}
 	return id, true
@@ -67,7 +70,7 @@ func (h Handler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	notes, total, err := h.Service.List(r.Context(), q)
 	if err != nil {
-		fail(w, err)
+		h.fail(w, "notes.list", err)
 		return
 	}
 	w.Header().Set("X-Total-Count", strconv.Itoa(total))
@@ -80,7 +83,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	n, err := h.Service.Create(r.Context(), in)
 	if err != nil {
-		fail(w, err)
+		h.fail(w, "notes.create", err)
 		return
 	}
 	w.Header().Set("Location", h.Prefix+"/"+strconv.FormatInt(n.ID, 10))
@@ -93,7 +96,7 @@ func (h Handler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 	n, err := h.Service.Get(r.Context(), id)
 	if err != nil {
-		fail(w, err)
+		h.fail(w, "notes.get", err)
 		return
 	}
 	JSON(w, 200, n)
@@ -109,7 +112,7 @@ func (h Handler) Patch(w http.ResponseWriter, r *http.Request) {
 	}
 	n, err := h.Service.Patch(r.Context(), id, in)
 	if err != nil {
-		fail(w, err)
+		h.fail(w, "notes.patch", err)
 		return
 	}
 	JSON(w, 200, n)
@@ -120,7 +123,7 @@ func (h Handler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.Service.Delete(r.Context(), id); err != nil {
-		fail(w, err)
+		h.fail(w, "notes.delete", err)
 		return
 	}
 	w.WriteHeader(204)

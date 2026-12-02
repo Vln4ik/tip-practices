@@ -1,57 +1,64 @@
 package main
 
 import (
-	router "github.com/Vln4ik/tip-practices/pz10/internal/http"
-	"github.com/Vln4ik/tip-practices/pz10/internal/token"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/Vln4ik/tip-practices/pz10/internal/core"
+	router "github.com/Vln4ik/tip-practices/pz10/internal/http"
+	"github.com/Vln4ik/tip-practices/pz10/internal/platform/config"
+	"github.com/Vln4ik/tip-practices/pz10/internal/platform/jwt"
+	"github.com/Vln4ik/tip-practices/pz10/internal/repo"
 )
 
-func env(k, d string) string {
-	if v := os.Getenv(k); v != "" {
-		return v
+func run() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
 	}
-	return d
-}
-func duration(k, d string) time.Duration {
-	v, e := time.ParseDuration(env(k, d))
-	if e != nil {
-		log.Fatalf("invalid %s", k)
+	tokens, err := jwt.New(cfg.Algorithm, cfg.Secret, cfg.AccessTTL, cfg.RefreshTTL)
+	if err != nil {
+		return err
 	}
-	return v
-}
-func main() {
-	password := os.Getenv("DEMO_PASSWORD")
-	if len(password) < 8 || len(password) > 72 {
-		log.Fatal("DEMO_PASSWORD must be 8..72 bytes")
+	users, err := repo.NewMemory(cfg.DemoPassword)
+	if err != nil {
+		return err
 	}
-	mode := env("JWT_ALG", "RS256")
-	m, e := token.New(mode, []byte(os.Getenv("JWT_SECRET")), duration("JWT_TTL", "15m"), duration("JWT_REFRESH_TTL", "168h"))
-	if e != nil {
-		log.Fatal(e)
+	service, err := core.NewService(users, tokens)
+	if err != nil {
+		return err
 	}
-	h, e := router.Build(m, password, log.Default())
-	if e != nil {
-		log.Fatal(e)
-	}
-	if mode == "RS256" {
-		ch := make(chan os.Signal, 1)
-		signal.Notify(ch, syscall.SIGHUP)
+	if cfg.Algorithm == "RS256" {
+		signals := make(chan os.Signal, 1)
+		stop := make(chan struct{})
+		signal.Notify(signals, syscall.SIGHUP)
+		defer signal.Stop(signals)
+		defer close(stop)
 		go func() {
-			for range ch {
-				if e := m.Rotate(); e != nil {
-					log.Print("rotation failed")
-				} else {
-					log.Print("signing key rotated")
+			for {
+				select {
+				case <-signals:
+					if err := tokens.Rotate(); err != nil {
+						log.Print("rotation failed")
+					} else {
+						log.Print("signing key rotated")
+					}
+				case <-stop:
+					return
 				}
 			}
 		}()
 	}
-	addr := env("APP_ADDR", "127.0.0.1:"+env("APP_PORT", "8080"))
-	s := http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 5 * time.Second}
-	log.Fatal(s.ListenAndServe())
+	server := http.Server{Addr: cfg.Address, Handler: router.New(service, tokens, log.Default()), ReadHeaderTimeout: 5 * time.Second}
+	return server.ListenAndServe()
+}
+
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
 }

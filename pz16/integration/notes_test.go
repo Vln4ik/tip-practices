@@ -16,6 +16,7 @@ import (
 	_ "github.com/lib/pq"
 	pg "github.com/testcontainers/testcontainers-go/modules/postgres"
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -68,6 +69,11 @@ type fixture struct {
 
 func setup(t *testing.T) *fixture {
 	t.Helper()
+	return setupWithLogger(t, log.Default())
+}
+
+func setupWithLogger(t *testing.T, logger *log.Logger) *fixture {
+	t.Helper()
 	admin, e := sql.Open("postgres", dsn)
 	if e != nil {
 		t.Fatal(e)
@@ -104,7 +110,7 @@ func setup(t *testing.T) *fixture {
 	if e = db.Migrate(ctx, d); e != nil {
 		t.Fatal(e)
 	}
-	srv := httptest.NewServer(httpx.Router(service.Service{Repo: repo.Postgres{DB: d}}))
+	srv := httptest.NewServer(httpx.NewRouter(service.Service{Repo: repo.Postgres{DB: d}}, logger))
 	t.Cleanup(srv.Close)
 	return &fixture{d, srv, &http.Client{Timeout: 5 * time.Second}}
 }
@@ -212,9 +218,18 @@ func TestFilterPagesAndSeed(t *testing.T) {
 		t.Fatal(rows)
 	}
 }
+
+type logLines chan string
+
+func (lines logLines) Write(data []byte) (int, error) {
+	lines <- strings.TrimSpace(string(data))
+	return len(data), nil
+}
+
 func TestTransactionRollbackAndMigration(t *testing.T) {
 	t.Parallel()
-	f := setup(t)
+	lines := make(logLines, 1)
+	f := setupWithLogger(t, log.New(lines, "", 0))
 	tx, e := f.db.Begin()
 	if e != nil {
 		t.Fatal(e)
@@ -240,6 +255,24 @@ func TestTransactionRollbackAndMigration(t *testing.T) {
 		t.Fatal(e)
 	}
 	f.call(t, "GET", fmt.Sprintf("/notes/%d", n.ID), "", 200, nil)
+
+	if _, err := f.db.Exec("ALTER TABLE notes ADD CONSTRAINT confirmed_title CHECK (title <> 'Log check')"); err != nil {
+		t.Fatal(err)
+	}
+	var reply map[string]string
+	f.call(t, "POST", "/notes", `{"title":"Log check"}`, 500, &reply)
+	if len(reply) != 1 || reply["error"] != "internal_error" {
+		t.Fatalf("unexpected client error response: %v", reply)
+	}
+	select {
+	case line := <-lines:
+		if line != "operation=notes.create sqlstate=23514" {
+			t.Fatalf("unexpected server diagnostic: %s", line)
+		}
+		t.Log(line)
+	default:
+		t.Fatal("missing server diagnostic")
+	}
 }
 func TestConcurrentPartialWrites(t *testing.T) {
 	t.Parallel()

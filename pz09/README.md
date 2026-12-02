@@ -1,16 +1,31 @@
 # ПЗ № 9. Регистрация и вход
 
-Нужны Go 1.22+ и PostgreSQL. Создайте учебную БД pz9, задайте `DB_DSN` (например `postgres://localhost/pz9?sslmode=disable` для локальной учётной записи), `BCRYPT_COST=12` и при желании `APP_ADDR=127.0.0.1:8080`. Из корня выполните `go run ./cmd/server`. Миграция в internal/repo/schema.sql применяется при запуске.
+Сервис на Go 1.22+ регистрирует пользователей в PostgreSQL, хэширует пароли с bcrypt и проверяет пару email/пароль при входе. HTTP-маршруты регистрирует chi.
 
-POST /auth/register и /auth/login принимают JSON с email и password. При регистрации нужно 8 или более символов и до 72 байт UTF-8. Адрес нормализуется. Успешная регистрация даёт 201, повторная — 409, вход — 200 либо 401. В ответе только ID и email. Лимит входа — пять запросов за пять минут с одного IP, затем 429 с Retry-After. `go test -race ./...` проверяет окно лимита. Для наглядной проверки используйте новую учебную запись.
+## Запуск
 
-Для готового стенда выполните docker compose up -d --wait. При стандартном PG_PORT значение DB_DSN — postgres://course:local-demo@127.0.0.1:54329/pz9?sslmode=disable. После занятия выполните docker compose down.
+Выполните из папки проекта в Bash или Zsh. При стандартном порте Compose сервер БД доступен на `127.0.0.1:54329`. Миграция применяется при запуске API.
+
+~~~sh
+docker compose up -d --wait
+export DB_DSN='postgres://course:local-demo@127.0.0.1:54329/pz9?sslmode=disable'
+export BCRYPT_COST=12
+export APP_ADDR=127.0.0.1:8080
+go run ./cmd/api
+~~~
+
+Параметры читает `internal/platform/config/config.go`. В `internal/repo/postgres.go` открывается и проверяется пул, а `internal/repo/user_repo.go` выполняет миграцию и запросы пользователей.
+
+Регистрация принимает пароль от восьми символов и до 72 байт UTF-8. Успех возвращает 201, повторный email — 409. Вход возвращает 200 или 401, после пяти попыток за пять минут с одного IP — 429 с заголовком `Retry-After`.
+
+Команда `go test -race ./...` запускает тесты. После остановки API клавишами Ctrl+C выполните `docker compose down`.
 
 ## Пример curl
 
-На новом стенде задайте переменную PW с учебным паролем и выполните команды. jq безопасно создаёт JSON даже при наличии кавычек в значении.
+Во втором терминале задайте PW с учебным паролем и выполните команды с новой учётной записью. jq безопасно создаёт JSON даже при наличии кавычек в значении.
 
 ~~~sh
+PW="$(openssl rand -hex 12)"
 URL=http://127.0.0.1:8080
 REQ=$(jq -nc --arg p "$PW" '{email:"user@example.com",password:$p}')
 curl -i -H 'Content-Type: application/json' -d "$REQ" "$URL/auth/register"

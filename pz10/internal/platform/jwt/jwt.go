@@ -1,13 +1,15 @@
-package token
+package jwt
 
 import (
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/hex"
 	"errors"
-	"github.com/golang-jwt/jwt/v5"
 	"sync"
 	"time"
+
+	"github.com/Vln4ik/tip-practices/pz10/internal/core"
+	jwtv5 "github.com/golang-jwt/jwt/v5"
 )
 
 const issuer = "pz10-auth"
@@ -15,22 +17,12 @@ const audience = "pz10-clients"
 
 var ErrInvalid = errors.New("invalid_token")
 
-type Principal struct {
-	ID    string `json:"id"`
-	Email string `json:"email"`
-	Role  string `json:"role"`
-}
 type Claims struct {
 	Email   string `json:"email"`
 	Role    string `json:"role"`
 	Use     string `json:"use"`
 	Session string `json:"sid"`
-	jwt.RegisteredClaims
-}
-type Pair struct {
-	Access  string `json:"access"`
-	Refresh string `json:"refresh"`
-	Token   string `json:"token"`
+	jwtv5.RegisteredClaims
 }
 type key struct {
 	id      string
@@ -97,39 +89,47 @@ func (m *Manager) Rotate() error {
 	m.previous, m.active = m.active, key{kid, k}
 	return nil
 }
-func (m *Manager) signLocked(p Principal, use string, ttl time.Duration) (string, error) {
+func (m *Manager) signLocked(p core.User, use string, ttl time.Duration) (string, error) {
 	nonce, e := id()
 	if e != nil {
 		return "", e
 	}
 	now := m.now()
-	claims := Claims{Email: p.Email, Role: p.Role, Use: use, Session: m.sid, RegisteredClaims: jwt.RegisteredClaims{Subject: p.ID, Issuer: issuer, Audience: jwt.ClaimStrings{audience}, IssuedAt: jwt.NewNumericDate(now), NotBefore: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(ttl)), ID: nonce}}
-	if m.mode == "HS256" {
-		return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(m.secret)
+	claims := Claims{
+		Email: p.Email, Role: p.Role, Use: use, Session: m.sid,
+		RegisteredClaims: jwtv5.RegisteredClaims{
+			Subject: p.ID, Issuer: issuer, Audience: jwtv5.ClaimStrings{audience}, ID: nonce,
+			IssuedAt:  jwtv5.NewNumericDate(now),
+			NotBefore: jwtv5.NewNumericDate(now),
+			ExpiresAt: jwtv5.NewNumericDate(now.Add(ttl)),
+		},
 	}
-	t := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
+	if m.mode == "HS256" {
+		return jwtv5.NewWithClaims(jwtv5.SigningMethodHS256, claims).SignedString(m.secret)
+	}
+	t := jwtv5.NewWithClaims(jwtv5.SigningMethodRS256, claims)
 	t.Header["kid"] = m.active.id
 	return t.SignedString(m.active.private)
 }
-func (m *Manager) pairLocked(p Principal) (Pair, error) {
+func (m *Manager) pairLocked(p core.User) (core.TokenPair, error) {
 	a, e := m.signLocked(p, "access", m.access)
 	if e != nil {
-		return Pair{}, e
+		return core.TokenPair{}, e
 	}
 	r, e := m.signLocked(p, "refresh", m.refresh)
 	if e != nil {
-		return Pair{}, e
+		return core.TokenPair{}, e
 	}
-	return Pair{a, r, a}, nil
+	return core.TokenPair{Access: a, Refresh: r, Token: a}, nil
 }
-func (m *Manager) Issue(p Principal) (Pair, error) {
+func (m *Manager) Issue(p core.User) (core.TokenPair, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.pairLocked(p)
 }
 func (m *Manager) parseLocked(raw, use string) (*Claims, error) {
 	c := new(Claims)
-	t, e := jwt.ParseWithClaims(raw, c, func(t *jwt.Token) (any, error) {
+	t, e := jwtv5.ParseWithClaims(raw, c, func(t *jwtv5.Token) (any, error) {
 		if m.mode == "HS256" {
 			return m.secret, nil
 		}
@@ -140,7 +140,7 @@ func (m *Manager) parseLocked(raw, use string) (*Claims, error) {
 			}
 		}
 		return nil, ErrInvalid
-	}, jwt.WithValidMethods([]string{m.mode}), jwt.WithIssuer(issuer), jwt.WithAudience(audience), jwt.WithExpirationRequired(), jwt.WithIssuedAt(), jwt.WithTimeFunc(m.now))
+	}, jwtv5.WithValidMethods([]string{m.mode}), jwtv5.WithIssuer(issuer), jwtv5.WithAudience(audience), jwtv5.WithExpirationRequired(), jwtv5.WithIssuedAt(), jwtv5.WithTimeFunc(m.now))
 	if e != nil || !t.Valid || c.Use != use || c.Session != m.sid || c.ID == "" || c.Subject == "" || c.IssuedAt == nil || c.NotBefore == nil {
 		return nil, ErrInvalid
 	}
@@ -151,12 +151,12 @@ func (m *Manager) Access(raw string) (*Claims, error) {
 	defer m.mu.Unlock()
 	return m.parseLocked(raw, "access")
 }
-func (m *Manager) Renew(raw string) (Pair, error) {
+func (m *Manager) Renew(raw string) (core.TokenPair, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	c, e := m.parseLocked(raw, "refresh")
 	if e != nil {
-		return Pair{}, ErrInvalid
+		return core.TokenPair{}, ErrInvalid
 	}
 	now := m.now()
 	for k, exp := range m.used {
@@ -165,11 +165,11 @@ func (m *Manager) Renew(raw string) (Pair, error) {
 		}
 	}
 	if _, revoked := m.used[c.ID]; revoked {
-		return Pair{}, ErrInvalid
+		return core.TokenPair{}, ErrInvalid
 	}
-	next, e := m.pairLocked(Principal{c.Subject, c.Email, c.Role})
+	next, e := m.pairLocked(core.User{ID: c.Subject, Email: c.Email, Role: c.Role})
 	if e != nil {
-		return Pair{}, e
+		return core.TokenPair{}, e
 	}
 	m.used[c.ID] = c.ExpiresAt.Time
 	return next, nil

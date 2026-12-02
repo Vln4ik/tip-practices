@@ -62,6 +62,7 @@ paths:
       - default: 1
         description: Page
         in: query
+        maximum: 1000000
         minimum: 1
         name: page
         type: integer
